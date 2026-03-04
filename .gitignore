@@ -1,0 +1,16 @@
+# Neovim
+*.swp
+*.swo
+*~
+
+# Tags
+tags
+doc/tags
+
+# macOS
+.DS_Store
+
+# IDE
+.idea/
+.vscode/
+*.iml

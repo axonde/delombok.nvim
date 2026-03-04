@@ -1,0 +1,116 @@
+*delombok.txt*    Neovim plugin to run Lombok delombok on Java files
+
+Author:   axonde
+License:  MIT
+Homepage: https://github.com/axonde/delombok.nvim
+
+==============================================================================
+CONTENTS                                               *delombok-contents*
+
+  1. Introduction .......................... |delombok-introduction|
+  2. Requirements .......................... |delombok-requirements|
+  3. Installation .......................... |delombok-installation|
+  4. Configuration ......................... |delombok-configuration|
+  5. Commands .............................. |delombok-commands|
+  6. API ................................... |delombok-api|
+  7. Lombok Jar Detection ................. |delombok-jar-detection|
+
+==============================================================================
+1. INTRODUCTION                                    *delombok-introduction*
+
+delombok.nvim is a Neovim plugin that runs Project Lombok's `delombok`
+tool on Java source files. It de-sugars Lombok annotations (like @Data,
+@Builder, @Getter, etc.) and shows the generated Java code in a split
+buffer — without modifying your source file.
+
+==============================================================================
+2. REQUIREMENTS                                    *delombok-requirements*
+
+- Neovim >= 0.9.0
+- Java runtime (java command available in PATH)
+- lombok.jar (auto-detected or manually configured)
+
+==============================================================================
+3. INSTALLATION                                    *delombok-installation*
+
+Using lazy.nvim: >lua
+
+  {
+    'axonde/delombok.nvim',
+    ft = 'java',
+    opts = {},
+  }
+<
+
+==============================================================================
+4. CONFIGURATION                                  *delombok-configuration*
+
+Call `require('delombok').setup(opts)` with any of these options: >lua
+
+  require('delombok').setup({
+    -- Explicit path to lombok.jar (nil = auto-detect)
+    lombok_jar = nil,
+
+    -- Save file before running delombok
+    auto_save = true,
+
+    -- How to open the output: "vsplit", "split", "tab", "float"
+    split = 'vsplit',
+
+    -- Options for floating window (only when split = "float")
+    float_opts = {
+      width = 0.8,
+      height = 0.8,
+      border = 'rounded',
+    },
+
+    -- Reuse existing delombok buffer
+    reuse_buf = true,
+
+    -- Show notifications
+    notify = true,
+
+    -- Keymaps (nil = no keymap)
+    keymaps = {
+      delombok_file = nil,    -- e.g. '<leader>dl'
+      delombok_range = nil,   -- e.g. '<leader>dl'
+      close = nil,            -- e.g. '<leader>dc'
+    },
+  })
+<
+
+==============================================================================
+5. COMMANDS                                          *delombok-commands*
+
+*:Delombok*        Run delombok on the current file. In visual mode,
+                  delomboks only the selected lines.
+
+*:DelombokClose*   Close the delombok output buffer and window.
+
+==============================================================================
+6. API                                                    *delombok-api*
+
+`require('delombok').delombok_file()`
+  Run delombok on the current file programmatically.
+
+`require('delombok').delombok_range(line1, line2)`
+  Run delombok on lines line1 to line2.
+
+`require('delombok').close_delombok_buf()`
+  Close the delombok output buffer.
+
+==============================================================================
+7. LOMBOK JAR DETECTION                          *delombok-jar-detection*
+
+delombok.nvim searches for lombok.jar in the following order:
+
+  1. Explicit `lombok_jar` option from setup()
+  2. `LOMBOK_JAR` environment variable
+  3. Project-local: `lombok.jar`, `lib/lombok.jar`, `libs/lombok.jar`
+  4. Gradle cache: `~/.gradle/caches/modules-2/...`
+  5. Maven local repo: `~/.m2/repository/org/projectlombok/lombok/...`
+  6. SDKMAN: `~/.sdkman/candidates/lombok/...`
+  7. System: `/usr/local/share/lombok/`, `~/.local/share/lombok/`
+
+==============================================================================
+vim:ft=help:tw=78:ts=8:norl:
