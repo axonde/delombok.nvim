@@ -5,15 +5,13 @@ local M = {}
 --- Search for lombok.jar in Gradle cache
 ---@return string|nil
 local function find_in_gradle()
-    local gradle_home = os.getenv('GRADLE_USER_HOME')
-        or (os.getenv('HOME') .. '/.gradle')
-    local cache_dir = gradle_home .. '/caches'
-    local pattern = cache_dir
-        .. '/modules-2/files-2.1/org.projectlombok/lombok/*/*/lombok-*.jar'
+    local gradle_cache = (os.getenv('GRADLE_USER_HOME') or (os.getenv('HOME') .. '/.gradle')) .. '/caches'
+    local pattern = gradle_cache .. '/modules-2/files-2.1/org.projectlombok/lombok/*/*/lombok-*.jar'
     local jars = vim.fn.glob(pattern, false, true)
-    if #jars > 0 then
-        table.sort(jars)
-        return jars[#jars]
+    for _, jar in ipairs(jars) do
+        if not jar:match('%-sources%.jar$') then
+            return jar
+        end
     end
     return nil
 end
@@ -39,9 +37,10 @@ local function find_in_maven()
     for _, repo in ipairs(candidates) do
         local pattern = repo .. '/org/projectlombok/lombok/*/lombok-*.jar'
         local jars = vim.fn.glob(pattern, false, true)
-        if #jars > 0 then
-            table.sort(jars)
-            return jars[#jars]
+        for _, jar in ipairs(jars) do
+            if not jar:match('%-sources%.jar$') then
+                return jar
+            end
         end
     end
     return nil
@@ -113,9 +112,10 @@ local function find_in_project()
 
     for _, pattern in ipairs(patterns) do
         local jars = vim.fn.glob(pattern, false, true)
-        if #jars > 0 then
-            table.sort(jars)
-            return jars[#jars]
+        for _, jar in ipairs(jars) do
+            if not jar:match('%-sources%.jar$') then
+                return jar
+            end
         end
     end
     return nil
